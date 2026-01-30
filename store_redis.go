@@ -123,7 +123,11 @@ func (s *StoreRedis) Set(id string, value string) error {
 // clear: 是否在获取后删除
 func (s *StoreRedis) Get(id string, clear bool) string {
 	key := s.keyPrefix + id
-
+	val, err := s.client.Get(s.ctx, key).Result()
+	if err != nil {
+		return ""
+	}
+	
 	if clear {
 		// 使用GetDel原子操作获取并删除
 		val, err := s.client.GetDel(s.ctx, key).Result()
@@ -132,11 +136,7 @@ func (s *StoreRedis) Get(id string, clear bool) string {
 		}
 		return val
 	}
-
-	val, err := s.client.Get(s.ctx, key).Result()
-	if err != nil {
-		return ""
-	}
+	
 	return val
 }
 
